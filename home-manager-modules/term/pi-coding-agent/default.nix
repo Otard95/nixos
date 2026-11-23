@@ -121,6 +121,32 @@ in {
             headers."x-api-key" = "!pass show apollo/token/user";
             description = "Apollo GraphOS Studio: graphs, variants, operation and subgraph metrics, docs";
           };
+          slack = {
+            url = "https://mcp.slack.com/mcp";
+            description = "Slack search, channels, threads, and messages";
+            oauth = {
+              callbackUrl = "http://localhost:3118/callback";
+              clientId = "1601185624273.8899143856786";
+              callbackPort = 3118;
+            };
+          };
+          elasticsearch = {
+            command = "${pkgs.docker}/bin/docker";
+            args = [
+              "run" "-i" "--rm"
+              "-e" "ES_URL"
+              "-e" "ES_USERNAME"
+              "-e" "ES_PASSWORD"
+              "docker.elastic.co/mcp/elasticsearch"
+              "stdio"
+            ];
+            env = {
+              ES_URL = "!pass show elasticsearch/pro/host";
+              ES_USERNAME = "!pass show elasticsearch/pro/username";
+              ES_PASSWORD = "!pass show elasticsearch/pro/password";
+            };
+            description = "Search Elasticsearch events and inspect mappings";
+          };
         };
       };
       "pi/agents" = { source = ./agents; recursive = true; };
