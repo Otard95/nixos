@@ -30,6 +30,7 @@ in {
     ./bat.nix
     ./btop.nix
     ./devenv
+    ./direnv.nix
     ./fastfetch.nix
     ./fd.nix
     ./fzf.nix
@@ -48,6 +49,7 @@ in {
     ./tuicr.nix
     ./useful-commands.nix
     ./workmux.nix
+    ./worktrunk.nix
     ./zoxide.nix
     ./zsh.nix
   ];
@@ -57,6 +59,7 @@ in {
       bash.enable = lib.mkDefault true;
       bat.enable = lib.mkDefault true;
       btop.enable = lib.mkDefault true;
+      direnv.enable = lib.mkDefault true;
       fastfetch.enable = lib.mkDefault true;
       fzf.enable = lib.mkDefault true;
       ghostty.enable = lib.mkDefault (cfg.defaultTerminal == "ghostty");
