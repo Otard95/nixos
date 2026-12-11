@@ -24,7 +24,7 @@ in {
           meta.mainProgram = "sonora";
         };
       settings = {
-        provider = "youtube";
+        general.provider = "youtube";
         appearance.theme = "dark";
       };
     };
