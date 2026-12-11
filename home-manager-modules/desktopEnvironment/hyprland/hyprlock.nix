@@ -28,6 +28,11 @@ in {
           }
         ];
 
+        auth = {
+          pam.enabled = true;
+          fingerprint.enabled = true;
+        };
+
         input-field = [
           {
             size = "300, 45";

@@ -19,6 +19,7 @@ in {
       hyprlock.enable = true;
     };
 
+
     # To manage displays with GUI
     environment.systemPackages = [ pkgs.wdisplays ];
 
@@ -33,6 +34,7 @@ in {
     security = {
       rtkit.enable = true;
       polkit.enable = true;
+      pam.services.hyprlock.fprintAuth = false;
     };
 
     # TODO: Move to home??? Or own module???
