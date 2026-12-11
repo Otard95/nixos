@@ -56,7 +56,7 @@
       url = "github:raine/workmux";
     };
 
-    pi-extensions.url = "github:Otard95/pi-extensions/v0.25.0";
+    pi-extensions.url = "github:Otard95/pi-extensions/v0.26.0";
 
     # Tmp fix until nixpkgs are updated
     firezone.url = "github:firezone/firezone/gui-client-1.5.16";
