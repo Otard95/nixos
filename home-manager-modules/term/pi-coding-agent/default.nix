@@ -6,6 +6,28 @@ let
   jsonFormat = pkgs.formats.json { };
 
   pi-extensions = inputs.pi-extensions.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+  mcpproxy = pkgs.stdenvNoCC.mkDerivation {
+    pname = "mcpproxy";
+    version = "0.77.0";
+
+    src = pkgs.fetchurl {
+      url = "https://github.com/smart-mcp-proxy/mcpproxy-go/releases/download/v0.77.0/mcpproxy-0.77.0-linux-amd64.tar.gz";
+      hash = "sha256-ydyXDiSYjYkyNkRPeJo3dcvKoTkQjVuHglYnUh4W/wY=";
+    };
+
+    sourceRoot = ".";
+    dontConfigure = true;
+    dontBuild = true;
+
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 mcpproxy "$out/bin/mcpproxy"
+      runHook postInstall
+    '';
+
+    meta.platforms = [ "x86_64-linux" ];
+  };
 in {
 
   options.modules.term.pi-coding-agent.enable = lib.mkEnableOption "pi-coding-agent configuration";
@@ -16,9 +38,26 @@ in {
       pi-coding-agent
       ffmpeg
       whisper-cpp
+      mcpproxy
     ];
 
     home.sessionVariables.PI_CODING_AGENT_DIR = "\${XDG_CONFIG_HOME:-$HOME}/.config/pi";
+
+    systemd.user.services.mcpproxy = {
+      Unit = {
+        Description = "Local MCP gateway";
+        After = [ "network.target" ];
+      };
+
+      Service = {
+        ExecStart = "${mcpproxy}/bin/mcpproxy serve --listen 127.0.0.1:8766 --require-mcp-auth";
+        Restart = "on-failure";
+        RestartSec = 5;
+        UMask = "0077";
+      };
+
+      Install.WantedBy = [ "default.target" ];
+    };
 
     xdg.configFile = {
       "pi/settings.json".source = jsonFormat.generate "pi-settings.json" {
@@ -104,48 +143,9 @@ in {
       };
       "pi/mcp.json".source = jsonFormat.generate "pi-mcp.json" {
         mcpServers = {
-          github = {
-            url = "https://api.githubcopilot.com/mcp/";
-            headers = {
-              Authorization = "!echo Bearer $(pass show github/token/cli)";
-              "X-MCP-Toolsets" = "context,repos,issues,pull_requests,users,actions,labels,notifications,copilot,orgs";
-            };
-            description = "GitHub repositories, issues, pull requests, Actions, labels, notifications, Copilot, and organizations";
-          };
-          clickup = {
-            url = "https://mcp.clickup.com/mcp";
-            description = "ClickUp tasks, docs, comments, time tracking";
-          };
-          graphos = {
-            url = "https://mcp.apollographql.com";
-            headers."x-api-key" = "!pass show apollo/token/user";
-            description = "Apollo GraphOS Studio: graphs, variants, operation and subgraph metrics, docs";
-          };
-          slack = {
-            url = "https://mcp.slack.com/mcp";
-            description = "Slack search, channels, threads, and messages";
-            oauth = {
-              callbackUrl = "http://localhost:3118/callback";
-              clientId = "1601185624273.8899143856786";
-              callbackPort = 3118;
-            };
-          };
-          elasticsearch = {
-            command = "${pkgs.docker}/bin/docker";
-            args = [
-              "run" "-i" "--rm"
-              "-e" "ES_URL"
-              "-e" "ES_USERNAME"
-              "-e" "ES_PASSWORD"
-              "docker.elastic.co/mcp/elasticsearch"
-              "stdio"
-            ];
-            env = {
-              ES_URL = "!pass show elasticsearch/pro/host";
-              ES_USERNAME = "!pass show elasticsearch/pro/username";
-              ES_PASSWORD = "!pass show elasticsearch/pro/password";
-            };
-            description = "Search Elasticsearch events and inspect mappings";
+          mcpproxy = {
+            command = "${mcpproxy}/bin/mcpproxy";
+            args = [ "stdio" ];
           };
         };
       };
