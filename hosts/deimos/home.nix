@@ -37,6 +37,7 @@
       atuin.enable = true;
       aven.enable = true;
       workmux.enable = true;
+      worktrunk.enable = true;
       kitty.enable = true;
       devenv.enable = true;
       gh.enable = true;
